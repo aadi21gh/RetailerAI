@@ -622,4 +622,393 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // ──────────────────────────────────────────
+  // DATA ANALYZER ENGINE
+  // ──────────────────────────────────────────
+  const sampleData = {
+    sales: `Month,Revenue,Orders,Customers,AvgOrderValue
+Jan,42000,320,210,131.25
+Feb,45500,345,228,131.88
+Mar,51200,398,265,128.64
+Apr,48700,372,245,130.91
+May,55300,421,290,131.35
+Jun,62100,478,325,129.92
+Jul,58400,445,298,131.24
+Aug,67800,518,348,130.89
+Sep,72500,552,370,131.34
+Oct,69200,528,352,131.06
+Nov,81500,625,415,130.40
+Dec,95200,732,488,130.05`,
+    traffic: `Week,PageViews,UniqueVisitors,BounceRate,SessionDuration
+W1,125000,42000,38.2,4.5
+W2,132000,44500,37.1,4.8
+W3,128000,43200,39.5,4.3
+W4,141000,47800,35.8,5.1
+W5,155000,52300,33.2,5.4
+W6,148000,49800,34.7,5.2
+W7,162000,54600,31.9,5.7
+W8,171000,57400,30.5,5.9
+W9,168000,56200,31.2,5.8
+W10,183000,61500,29.1,6.2
+W11,195000,65800,27.8,6.5
+W12,210000,70200,26.4,6.8`,
+    inventory: `Product,StockLevel,DailySales,Reorder Point,LeadTime
+Electronics,2450,82,500,7
+Clothing,5200,145,800,5
+Home,3100,68,400,6
+Beauty,1800,95,300,4
+Sports,2800,55,350,8
+Books,4500,120,600,3
+Toys,1500,45,200,6
+Food,8900,310,1200,2
+Garden,2100,38,280,7
+Auto,950,22,150,10`
+  };
+
+  // Chart instances for cleanup
+  let analyzerCharts = {};
+
+  function destroyAnalyzerCharts() {
+    Object.values(analyzerCharts).forEach(c => { if (c) c.destroy(); });
+    analyzerCharts = {};
+  }
+
+  function parseCSV(text) {
+    const lines = text.trim().split('\n').map(l => l.trim()).filter(l => l);
+    if (lines.length < 2) return null;
+    const headers = lines[0].split(',').map(h => h.trim());
+    const rows = lines.slice(1).map(line => {
+      const cells = line.split(',').map(c => c.trim());
+      const obj = {};
+      headers.forEach((h, i) => {
+        const val = parseFloat(cells[i]);
+        obj[h] = isNaN(val) ? cells[i] : val;
+      });
+      return obj;
+    });
+    return { headers, rows };
+  }
+
+  function getNumericColumns(data) {
+    return data.headers.filter(h => data.rows.every(r => typeof r[h] === 'number'));
+  }
+
+  function getLabelColumn(data) {
+    return data.headers.find(h => data.rows.some(r => typeof r[h] === 'string')) || null;
+  }
+
+  function calcStats(values) {
+    const n = values.length;
+    const sum = values.reduce((a, b) => a + b, 0);
+    const mean = sum / n;
+    const sorted = [...values].sort((a, b) => a - b);
+    const median = n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
+    const variance = values.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / n;
+    const stdDev = Math.sqrt(variance);
+    const min = sorted[0];
+    const max = sorted[n - 1];
+    const range = max - min;
+    // Growth
+    const growthRates = [];
+    for (let i = 1; i < n; i++) {
+      growthRates.push(values[i - 1] !== 0 ? ((values[i] - values[i - 1]) / values[i - 1]) * 100 : 0);
+    }
+    const avgGrowth = growthRates.length > 0 ? growthRates.reduce((a, b) => a + b, 0) / growthRates.length : 0;
+    // Trend direction
+    const firstHalf = values.slice(0, Math.floor(n / 2));
+    const secondHalf = values.slice(Math.floor(n / 2));
+    const firstAvg = firstHalf.reduce((a, b) => a + b, 0) / firstHalf.length;
+    const secondAvg = secondHalf.reduce((a, b) => a + b, 0) / secondHalf.length;
+    const trend = secondAvg > firstAvg * 1.02 ? 'upward' : secondAvg < firstAvg * 0.98 ? 'downward' : 'stable';
+    // Anomalies (values > 2 std devs from mean)
+    const anomalies = values.map((v, i) => ({ index: i, value: v, zScore: Math.abs((v - mean) / stdDev) }))
+      .filter(a => a.zScore > 2);
+    // Volatility (coefficient of variation)
+    const cv = mean !== 0 ? (stdDev / mean) * 100 : 0;
+
+    return { mean, median, stdDev, min, max, range, sum, n, growthRates, avgGrowth, trend, anomalies, cv };
+  }
+
+  function movingAverage(values, window = 3) {
+    return values.map((_, i) => {
+      if (i < window - 1) return null;
+      const slice = values.slice(i - window + 1, i + 1);
+      return slice.reduce((a, b) => a + b, 0) / slice.length;
+    });
+  }
+
+  function linearTrendline(values) {
+    const n = values.length;
+    const xMean = (n - 1) / 2;
+    const yMean = values.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) {
+      num += (i - xMean) * (values[i] - yMean);
+      den += (i - xMean) ** 2;
+    }
+    const slope = den !== 0 ? num / den : 0;
+    const intercept = yMean - slope * xMean;
+    return values.map((_, i) => intercept + slope * i);
+  }
+
+  function forecastWMA(values, periods = 3) {
+    const n = values.length;
+    const w = Math.min(5, n);
+    const forecast = [...values];
+    for (let p = 0; p < periods; p++) {
+      const recent = forecast.slice(-w);
+      const weights = recent.map((_, i) => i + 1);
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      const wma = recent.reduce((s, v, i) => s + v * weights[i], 0) / totalW;
+      forecast.push(wma);
+    }
+    return forecast;
+  }
+
+  function makeHistogram(values, bins = 8) {
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const binWidth = (max - min) / bins || 1;
+    const counts = new Array(bins).fill(0);
+    const labels = [];
+    for (let i = 0; i < bins; i++) {
+      const lo = min + i * binWidth;
+      const hi = lo + binWidth;
+      labels.push(`${lo.toFixed(0)}-${hi.toFixed(0)}`);
+      values.forEach(v => { if (v >= lo && (i === bins - 1 ? v <= hi : v < hi)) counts[i]++; });
+    }
+    return { labels, counts };
+  }
+
+  function formatNum(v) {
+    if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+    if (Math.abs(v) >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+    return v % 1 === 0 ? v.toLocaleString() : v.toFixed(2);
+  }
+
+  function generateInsights(colName, stats, labels) {
+    const insights = [];
+    // Trend
+    const trendIcon = stats.trend === 'upward' ? '📈' : stats.trend === 'downward' ? '📉' : '➡️';
+    const trendType = stats.trend === 'upward' ? 'trend' : stats.trend === 'downward' ? 'warning' : 'info';
+    insights.push({ icon: trendIcon, type: trendType, text: `<strong>${colName}</strong> shows an <strong>${stats.trend} trend</strong> with average period-over-period growth of <strong>${stats.avgGrowth.toFixed(1)}%</strong>.` });
+    // Peak
+    const maxIdx = stats.n > 0 ? [...Array(stats.n)].reduce((best, _, i, arr) => stats.max === (labels ? labels[i] : i) ? i : best, 0) : 0;
+    insights.push({ icon: '🏆', type: 'success', text: `Peak value of <strong>${formatNum(stats.max)}</strong> recorded${labels ? ' at <strong>' + labels.find((_, i) => true) + '</strong>' : ''}. Range spans <strong>${formatNum(stats.range)}</strong> (min: ${formatNum(stats.min)}).` });
+    // Volatility
+    if (stats.cv > 20) {
+      insights.push({ icon: '⚠️', type: 'warning', text: `High volatility detected (CV: <strong>${stats.cv.toFixed(1)}%</strong>). Consider investigating causes of large fluctuations in ${colName}.` });
+    } else {
+      insights.push({ icon: '✅', type: 'success', text: `Low volatility (CV: <strong>${stats.cv.toFixed(1)}%</strong>) indicates <strong>stable and predictable</strong> ${colName} performance.` });
+    }
+    // Anomalies
+    if (stats.anomalies.length > 0) {
+      const anomalyLabels = stats.anomalies.map(a => labels ? labels[a.index] : `Index ${a.index}`).join(', ');
+      insights.push({ icon: '🔍', type: 'anomaly', text: `<strong>${stats.anomalies.length} anomal${stats.anomalies.length > 1 ? 'ies' : 'y'}</strong> detected at: <strong>${anomalyLabels}</strong> (>2σ from mean). These may warrant investigation.` });
+    } else {
+      insights.push({ icon: '👍', type: 'info', text: `No significant anomalies detected in ${colName}. All values fall within <strong>2 standard deviations</strong> of the mean.` });
+    }
+    // Forecast
+    const lastVal = stats.mean;
+    const projectedGrowth = stats.avgGrowth;
+    const direction = projectedGrowth > 0 ? 'increase' : projectedGrowth < 0 ? 'decrease' : 'remain stable';
+    insights.push({ icon: '🔮', type: 'info', text: `Based on weighted moving average, ${colName} is projected to <strong>${direction}</strong> over the next 3 periods. Current mean: <strong>${formatNum(stats.mean)}</strong>.` });
+
+    return insights;
+  }
+
+  function runAnalysis() {
+    const raw = document.getElementById('dataInput').value.trim();
+    if (!raw) return alert('Please enter data or load a sample dataset.');
+
+    const data = parseCSV(raw);
+    if (!data || data.rows.length < 2) return alert('Could not parse data. Please ensure CSV format with header row.');
+
+    const numCols = getNumericColumns(data);
+    if (numCols.length === 0) return alert('No numeric columns found. At least one numeric column is required.');
+
+    const labelCol = getLabelColumn(data);
+    const labels = labelCol ? data.rows.map(r => r[labelCol]) : data.rows.map((_, i) => `Row ${i + 1}`);
+    const primaryCol = numCols[0];
+    const primaryValues = data.rows.map(r => r[primaryCol]);
+    const stats = calcStats(primaryValues);
+
+    // Destroy old charts
+    destroyAnalyzerCharts();
+
+    // Show results
+    document.getElementById('analyzerResults').style.display = 'block';
+
+    // Stats Row
+    const statsRow = document.getElementById('analyzerStatsRow');
+    const statCards = [
+      { label: 'Mean', value: formatNum(stats.mean), color: 'var(--accent-cyan)' },
+      { label: 'Median', value: formatNum(stats.median), color: 'var(--accent-purple)' },
+      { label: 'Std Dev', value: formatNum(stats.stdDev), color: 'var(--accent-blue)' },
+      { label: 'Min', value: formatNum(stats.min), color: 'var(--accent-teal)' },
+      { label: 'Max', value: formatNum(stats.max), color: 'var(--accent-amber)' },
+      { label: 'Trend', value: stats.trend === 'upward' ? '↑ Up' : stats.trend === 'downward' ? '↓ Down' : '→ Stable', color: stats.trend === 'upward' ? 'var(--accent-cyan)' : stats.trend === 'downward' ? 'var(--accent-rose)' : 'var(--accent-amber)' },
+      { label: 'Avg Growth', value: stats.avgGrowth.toFixed(1) + '%', color: stats.avgGrowth >= 0 ? 'var(--accent-cyan)' : 'var(--accent-rose)' },
+      { label: 'Anomalies', value: stats.anomalies.length, color: stats.anomalies.length > 0 ? 'var(--accent-rose)' : 'var(--accent-cyan)' }
+    ];
+    statsRow.innerHTML = statCards.map(s => `
+      <div class="analyzer-stat" style="--stat-color: ${s.color}">
+        <div class="analyzer-stat-label">${s.label}</div>
+        <div class="analyzer-stat-value" style="color:${s.color}">${s.value}</div>
+      </div>`).join('');
+
+    // Trend Chart (for all numeric columns)
+    const trendCtx = document.getElementById('analyzerTrendChart');
+    const trendline = linearTrendline(primaryValues);
+    const ma = movingAverage(primaryValues, 3);
+    const trendDatasets = numCols.slice(0, 4).map((col, i) => {
+      const colors = ['#06d6a0', '#3b82f6', '#a855f7', '#f59e0b'];
+      return {
+        label: col,
+        data: data.rows.map(r => r[col]),
+        borderColor: colors[i],
+        backgroundColor: colors[i] + '12',
+        borderWidth: 2,
+        fill: i === 0,
+        tension: 0.4,
+        pointBackgroundColor: colors[i]
+      };
+    });
+    trendDatasets.push({
+      label: 'Trendline',
+      data: trendline,
+      borderColor: '#f43f5e',
+      borderWidth: 2,
+      borderDash: [6, 4],
+      pointRadius: 0,
+      fill: false,
+      tension: 0
+    });
+    trendDatasets.push({
+      label: 'Moving Avg (3)',
+      data: ma,
+      borderColor: '#f59e0b',
+      borderWidth: 2,
+      borderDash: [3, 3],
+      pointRadius: 0,
+      fill: false,
+      tension: 0.4
+    });
+    analyzerCharts.trend = new Chart(trendCtx, {
+      type: 'line',
+      data: { labels, datasets: trendDatasets },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Distribution Histogram
+    const distCtx = document.getElementById('analyzerDistChart');
+    const hist = makeHistogram(primaryValues, Math.min(8, primaryValues.length));
+    analyzerCharts.dist = new Chart(distCtx, {
+      type: 'bar',
+      data: {
+        labels: hist.labels,
+        datasets: [{
+          label: `${primaryCol} Distribution`,
+          data: hist.counts,
+          backgroundColor: 'rgba(168,85,247,0.6)',
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: 'Frequency' } } }
+      }
+    });
+
+    // Forecast Chart
+    const forecastCtx = document.getElementById('analyzerForecastChart');
+    const forecasted = forecastWMA(primaryValues, 3);
+    const forecastLabels = [...labels, ...['F+1', 'F+2', 'F+3']];
+    analyzerCharts.forecast = new Chart(forecastCtx, {
+      type: 'line',
+      data: {
+        labels: forecastLabels,
+        datasets: [
+          {
+            label: `${primaryCol} (Actual)`,
+            data: [...primaryValues, ...new Array(3).fill(null)],
+            borderColor: '#06d6a0',
+            backgroundColor: 'rgba(6,214,160,0.1)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#06d6a0'
+          },
+          {
+            label: 'Forecast (WMA)',
+            data: [...new Array(primaryValues.length - 1).fill(null), primaryValues[primaryValues.length - 1], ...forecasted.slice(primaryValues.length)],
+            borderColor: '#f43f5e',
+            backgroundColor: 'rgba(244,63,94,0.08)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.4,
+            borderDash: [5, 5],
+            pointBackgroundColor: '#f43f5e',
+            pointStyle: 'triangle',
+            pointRadius: 5
+          }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Growth Rate Chart
+    const growthCtx = document.getElementById('analyzerGrowthChart');
+    analyzerCharts.growth = new Chart(growthCtx, {
+      type: 'bar',
+      data: {
+        labels: labels.slice(1),
+        datasets: [{
+          label: `${primaryCol} Growth %`,
+          data: stats.growthRates,
+          backgroundColor: stats.growthRates.map(g => g >= 0 ? 'rgba(6,214,160,0.6)' : 'rgba(244,63,94,0.6)'),
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: { y: { title: { display: true, text: 'Growth (%)' } } }
+      }
+    });
+
+    // AI Insights
+    const insightsList = document.getElementById('insightsList');
+    const insights = generateInsights(primaryCol, stats, labels);
+    insightsList.innerHTML = insights.map((ins, i) => `
+      <div class="insight-item" style="animation-delay:${i * 0.1}s">
+        <div class="insight-icon ${ins.type}">${ins.icon}</div>
+        <div class="insight-text">${ins.text}</div>
+      </div>`).join('');
+
+    // Scroll to results
+    document.getElementById('analyzerResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Wire up buttons
+  document.getElementById('runAnalysis').addEventListener('click', runAnalysis);
+  document.getElementById('loadSampleSales').addEventListener('click', () => {
+    document.getElementById('dataInput').value = sampleData.sales;
+  });
+  document.getElementById('loadSampleTraffic').addEventListener('click', () => {
+    document.getElementById('dataInput').value = sampleData.traffic;
+  });
+  document.getElementById('loadSampleInventory').addEventListener('click', () => {
+    document.getElementById('dataInput').value = sampleData.inventory;
+  });
+  document.getElementById('clearData').addEventListener('click', () => {
+    document.getElementById('dataInput').value = '';
+    document.getElementById('analyzerResults').style.display = 'none';
+    destroyAnalyzerCharts();
+  });
+
 });
+
