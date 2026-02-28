@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetailerAI — Intelligent Commerce Platform | AI-Driven Analytics & Optimization</title>
+  <meta name="description" content="RetailerAI is a scalable AI-driven intelligent commerce platform integrating predictive analytics, recommendation engines, demand forecasting, dynamic pricing, fraud detection, and conversational AI." />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>" />
+</head>
+<body>
+
+<!-- ============================================
+     NAVIGATION
+     ============================================ -->
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="url(#navGrad)" stroke-width="2.5"/><path d="M10 16l4 4 8-8" stroke="url(#navGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="navGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#06d6a0"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+      <span>RetailerAI</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#pipeline">ML Pipeline</a></li>
+      <li><a href="#realtime">Data Flow</a></li>
+      <li><a href="#metrics">Metrics</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#deployment">Deploy</a></li>
+      <li><a href="#dashboard" class="nav-cta">Get Started</a></li>
+    </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================
+     HERO
+     ============================================ -->
+<section class="hero" id="hero">
+  <div class="hero-grid"></div>
+  <div class="bg-glow glow-cyan" style="top:-200px;left:-100px;"></div>
+  <div class="bg-glow glow-purple" style="bottom:-200px;right:-100px;"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🚀 Next-Gen Commerce Intelligence</div>
+    <h1 class="hero-title">
+      AI That <span class="grad-text">Understands</span>,<br/>
+      Predicts &amp; <span class="grad-text">Optimizes</span><br/>
+      Your Commerce
+    </h1>
+    <p class="hero-subtitle">
+      Harness predictive analytics, real-time recommendations, demand forecasting,
+      dynamic pricing, and fraud detection — all powered by cutting-edge ML models
+      deployed at scale.
+    </p>
+    <div class="hero-actions">
+      <a href="#dashboard" class="btn btn-primary">
+        <span>⚡</span> Explore Dashboard
+      </a>
+      <a href="#architecture" class="btn btn-secondary">
+        <span>🏗️</span> View Architecture
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-value" data-count="99.7" data-suffix="%">0%</div>
+        <div class="stat-label">Uptime SLA</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" data-count="2.4" data-suffix="M+">0</div>
+        <div class="stat-label">Predictions / Day</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" data-count="38" data-suffix="%">0%</div>
+        <div class="stat-label">Revenue Uplift</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" data-count="12" data-suffix="ms">0ms</div>
+        <div class="stat-label">Inference P99</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FEATURES
+     ============================================ -->
+<section id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge">✦ Core Capabilities</div>
+      <h2 class="section-title">Six AI Engines, <span class="highlight">One Platform</span></h2>
+      <p class="section-subtitle">Every component is built with state-of-the-art ML models, optimized for real-time inference and continuous learning.</p>
+    </div>
+    <div class="features-grid stagger-children">
+
+      <div class="feature-card" style="--card-accent: linear-gradient(90deg, #06d6a0, #3b82f6)">
+        <div class="feature-icon" style="background:rgba(6,214,160,0.12); color:#06d6a0;">🎯</div>
+        <h3>Recommendation Engine</h3>
+        <p>Transformer-based sequential models capture user click/view patterns for hyper-personalized product discovery with real-time embedding updates.</p>
+        <span class="feature-tag">Transformer · Two-Tower · NDCG@10</span>
+      </div>
+
+      <div class="feature-card" style="--card-accent: linear-gradient(90deg, #3b82f6, #6366f1)">
+        <div class="feature-icon" style="background:rgba(59,130,246,0.12); color:#3b82f6;">📈</div>
+        <h3>Demand Forecasting</h3>
+        <p>Temporal Fusion Transformers handle complex seasonality and multi-horizon forecasting, reducing stockouts by up to 42% compared to ARIMA baselines.</p>
+        <span class="feature-tag">TFT · Prophet · WAPE</span>
+      </div>
+
+      <div class="feature-card" style="--card-accent: linear-gradient(90deg, #a855f7, #ec4899)">
+        <div class="feature-icon" style="background:rgba(168,85,247,0.12); color:#a855f7;">💎</div>
+        <h3>Dynamic Pricing</h3>
+        <p>Deep Reinforcement Learning agents continuously optimize price points based on demand elasticity, competitor signals, and inventory constraints.</p>
+        <span class="feature-tag">DQN · PPO · Revenue Lift</span>
+      </div>
+
+      <div class="feature-card" style="--card-accent: linear-gradient(90deg, #f43f5e, #f59e0b)">
+        <div class="feature-icon" style="background:rgba(244,63,94,0.12); color:#f43f5e;">🛡️</div>
+        <h3>Fraud Detection</h3>
+        <p>Isolation Forest + Autoencoder ensemble detects anomalous transaction patterns in real-time without requiring massive labeled datasets.</p>
+        <span class="feature-tag">Autoencoder · Isolation Forest · AUC-PR</span>
+      </div>
+
+      <div class="feature-card" style="--card-accent: linear-gradient(90deg, #14b8a6, #06d6a0)">
+        <div class="feature-icon" style="background:rgba(20,184,166,0.12); color:#14b8a6;">🔍</div>
+        <h3>Semantic Search</h3>
+        <p>Bi-Encoder (Sentence-BERT) models map user queries into vector space for intent-based product discovery, far surpassing keyword matching.</p>
+        <span class="feature-tag">SBERT · HNSW · Vector DB</span>
+      </div>
+
+      <div class="feature-card" style="--card-accent: linear-gradient(90deg, #f59e0b, #f97316)">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.12); color:#f59e0b;">🤖</div>
+        <h3>Conversational AI</h3>
+        <p>LLM-powered chatbot with Retrieval-Augmented Generation (RAG) provides accurate, context-aware customer support grounded in real-time data.</p>
+        <span class="feature-tag">Gemini · RAG · LangChain</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ARCHITECTURE
+     ============================================ -->
+<section id="architecture" style="background: var(--bg-secondary);">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge">🏗️ System Design</div>
+      <h2 class="section-title">Platform <span class="highlight">Architecture</span></h2>
+      <p class="section-subtitle">A microservices-based, cloud-native architecture designed for horizontal scalability and fault tolerance.</p>
+    </div>
+
+    <div class="arch-tabs reveal" role="tablist">
+      <button class="arch-tab active" data-tab="system" role="tab">System Overview</button>
+      <button class="arch-tab" data-tab="data" role="tab">Data Flow</button>
+      <button class="arch-tab" data-tab="ml" role="tab">ML Infrastructure</button>
+    </div>
+
+    <div class="arch-container reveal">
+      <!-- System Overview -->
+      <div class="arch-panel active" id="tab-system">
+        <div class="mermaid">
+graph TB
+    subgraph Client["🌐 Client Layer"]
+        A["Next.js SSR/ISR<br/>React + Tailwind"]
+        B["Mobile App<br/>React Native"]
+    end
+
+    subgraph Gateway["🔀 API Gateway"]
+        C["FastAPI Gateway<br/>Rate Limiting · Auth · Routing"]
+    end
+
+    subgraph Services["⚙️ Microservices"]
+        D["Product Service"]
+        E["Order Service"]
+        F["User Service"]
+        G["Pricing Service"]
+        H["Inventory Service"]
+    end
+
+    subgraph AI["🧠 AI/ML Layer"]
+        I["TorchServe<br/>Model Serving"]
+        J["Feature Store<br/>Feast"]
+        K["Vector DB<br/>Pinecone"]
+        L["LLM Gateway<br/>Gemini API"]
+    end
+
+    subgraph Data["💾 Data Layer"]
+        M[("PostgreSQL<br/>Transactions")]
+        N[("MongoDB<br/>Product Catalog")]
+        O[("Redis<br/>Cache + Sessions")]
+        P["Kafka<br/>Event Stream"]
+    end
+
+    subgraph Infra["☁️ Cloud Infrastructure"]
+        Q["AWS EKS<br/>Kubernetes"]
+        R["S3 + CloudFront<br/>CDN"]
+        S["SageMaker<br/>Training"]
+    end
+
+    A & B --> C
+    C --> D & E & F & G & H
+    D & E & G --> I
+    I --> J & K
+    D --> L
+    D & E & F --> M
+    D --> N
+    C --> O
+    E --> P
+    P --> I
+    Q --> Services
+    Q --> AI
+    S --> I
+
+    style Client fill:#0d1b2a,stroke:#06d6a0,color:#f1f5f9
+    style Gateway fill:#0d1b2a,stroke:#3b82f6,color:#f1f5f9
+    style Services fill:#0d1b2a,stroke:#a855f7,color:#f1f5f9
+    style AI fill:#0d1b2a,stroke:#f59e0b,color:#f1f5f9
+    style Data fill:#0d1b2a,stroke:#f43f5e,color:#f1f5f9
+    style Infra fill:#0d1b2a,stroke:#14b8a6,color:#f1f5f9
+        </div>
+      </div>
+
+      <!-- Data Flow -->
+      <div class="arch-panel" id="tab-data">
+        <div class="mermaid">
+graph LR
+    subgraph Ingestion["📥 Data Ingestion"]
+        A1["User Events<br/>Click · View · Cart · Purchase"]
+        A2["Transaction Logs<br/>Payments · Refunds"]
+        A3["External Data<br/>Competitor Prices · Weather"]
+    end
+
+    subgraph Processing["⚡ Stream Processing"]
+        B1["Apache Kafka<br/>Event Bus"]
+        B2["Apache Flink<br/>Real-time ETL"]
+        B3["Feature<br/>Engineering"]
+    end
+
+    subgraph Storage["💾 Multi-Store"]
+        C1["Data Lake<br/>S3 + Parquet"]
+        C2["Feature Store<br/>Feast"]
+        C3["Vector Index<br/>Pinecone"]
+    end
+
+    subgraph Serving["🚀 Real-time Serving"]
+        D1["Redis Cache<br/>Hot Features"]
+        D2["Model Inference<br/>TorchServe"]
+        D3["API Response<br/>≤12ms P99"]
+    end
+
+    A1 & A2 & A3 --> B1
+    B1 --> B2
+    B2 --> B3
+    B3 --> C1 & C2 & C3
+    C2 --> D1
+    C3 --> D2
+    D1 --> D2
+    D2 --> D3
+
+    style Ingestion fill:#0d1b2a,stroke:#06d6a0,color:#f1f5f9
+    style Processing fill:#0d1b2a,stroke:#3b82f6,color:#f1f5f9
+    style Storage fill:#0d1b2a,stroke:#a855f7,color:#f1f5f9
+    style Serving fill:#0d1b2a,stroke:#f59e0b,color:#f1f5f9
+        </div>
+      </div>
+
+      <!-- ML Infrastructure -->
+      <div class="arch-panel" id="tab-ml">
+        <div class="mermaid">
+graph TB
+    subgraph Training["🎓 Model Training"]
+        T1["SageMaker<br/>Distributed Training"]
+        T2["Ray Cluster<br/>Hyperparameter Tuning"]
+        T3["W&B<br/>Experiment Tracking"]
+    end
+
+    subgraph Registry["📦 Model Registry"]
+        R1["MLflow Registry<br/>Versioning + Lineage"]
+        R2["Model Validation<br/>Shadow Testing"]
+    end
+
+    subgraph Serving["🚀 Model Serving"]
+        S1["TorchServe<br/>GPU Inference"]
+        S2["Triton Server<br/>Multi-Framework"]
+        S3["Edge Cache<br/>Embedding Lookup"]
+    end
+
+    subgraph Monitor["📊 Monitoring"]
+        M1["Data Drift<br/>Evidently AI"]
+        M2["Model Perf<br/>Prometheus"]
+        M3["A/B Testing<br/>Feature Flags"]
+    end
+
+    T1 & T2 --> T3
+    T3 --> R1
+    R1 --> R2
+    R2 --> S1 & S2
+    S1 & S2 --> S3
+    S3 --> M1 & M2
+    M1 & M2 --> M3
+    M3 -->|retrain trigger| T1
+
+    style Training fill:#0d1b2a,stroke:#06d6a0,color:#f1f5f9
+    style Registry fill:#0d1b2a,stroke:#3b82f6,color:#f1f5f9
+    style Serving fill:#0d1b2a,stroke:#a855f7,color:#f1f5f9
+    style Monitor fill:#0d1b2a,stroke:#f59e0b,color:#f1f5f9
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ML PIPELINE
+     ============================================ -->
+<section id="pipeline">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge">🔬 ML Pipeline</div>
+      <h2 class="section-title">End-to-End <span class="highlight">ML Pipeline</span></h2>
+      <p class="section-subtitle">From raw event data to production inference in a continuous, automated pipeline with real-time monitoring.</p>
+    </div>
+
+    <div class="pipeline-flow reveal">
+      <div class="pipeline-step">
+        <div class="pipeline-node">📥</div>
+        <h4>Data Ingestion</h4>
+        <p>Kafka streams, S3 batch imports, API webhooks</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-node">🔧</div>
+        <h4>Feature Engineering</h4>
+        <p>Flink transforms, Feast feature store, embedding generation</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-node">🎓</div>
+        <h4>Model Training</h4>
+        <p>SageMaker distributed, Ray hyperparameter tuning</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-node">✅</div>
+        <h4>Validation</h4>
+        <p>Shadow testing, canary deploys, A/B experiments</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-node">🚀</div>
+        <h4>Serving</h4>
+        <p>TorchServe GPU inference, edge caching, ≤12ms P99</p>
+      </div>
+      <div class="pipeline-step">
+        <div class="pipeline-node">📊</div>
+        <h4>Monitoring</h4>
+        <p>Data drift detection, model perf dashboards, auto-retrain</p>
+      </div>
+    </div>
+
+    <div class="pipeline-details stagger-children reveal">
+      <div class="pipeline-detail-card">
+        <h4>📥 Data Collection</h4>
+        <ul>
+          <li>Real-time events via Apache Kafka (click, view, cart, purchase)</li>
+          <li>Batch ETL from transactional DB via Apache Spark</li>
+          <li>External feeds: competitor pricing, weather, trends</li>
+          <li>Schema registry for data validation (Avro/Protobuf)</li>
+        </ul>
+      </div>
+      <div class="pipeline-detail-card">
+        <h4>🔧 Feature Engineering</h4>
+        <ul>
+          <li>Streaming features via Apache Flink (session aggregates)</li>
+          <li>Feast feature store for online + offline consistency</li>
+          <li>Embedding generation for user/item representations</li>
+          <li>Automated feature importance ranking with SHAP</li>
+        </ul>
+      </div>
+      <div class="pipeline-detail-card">
+        <h4>🎓 Training & Tuning</h4>
+        <ul>
+          <li>Distributed training on AWS SageMaker (multi-GPU)</li>
+          <li>Ray Tune for Bayesian hyperparameter optimization</li>
+          <li>Experiment tracking with Weights & Biases</li>
+          <li>Incremental learning for embedding warm-updates</li>
+        </ul>
+      </div>
+      <div class="pipeline-detail-card">
+        <h4>✅ Validation & Testing</h4>
+        <ul>
+          <li>Automated offline evaluation (holdout, cross-validation)</li>
+          <li>Shadow mode: prod traffic mirrored to candidate model</li>
+          <li>Canary deployment with progressive traffic shift</li>
+          <li>Statistical significance testing for A/B experiments</li>
+        </ul>
+      </div>
+      <div class="pipeline-detail-card">
+        <h4>🚀 Serving & Inference</h4>
+        <ul>
+          <li>TorchServe with dynamic batching on GPU instances</li>
+          <li>Redis-backed embedding cache for sub-ms lookups</li>
+          <li>gRPC for low-latency internal service communication</li>
+          <li>Auto-scaling based on request queue depth</li>
+        </ul>
+      </div>
+      <div class="pipeline-detail-card">
+        <h4>📊 Monitoring & Retraining</h4>
+        <ul>
+          <li>Data drift detection with Evidently AI</li>
+          <li>Model performance dashboards via Prometheus + Grafana</li>
+          <li>Automated retraining triggers on performance degradation</li>
+          <li>Feature flag rollbacks for instant model swaps</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     REAL-TIME DATA FLOW
+     ============================================ -->
+<section id="realtime" style="background: var(--bg-secondary);">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge"><span class="live-dot"></span> Live Processing</div>
+      <h2 class="section-title">Real-Time <span class="highlight">Data Stream</span></h2>
+      <p class="section-subtitle">Watch live data flowing through the system — from user events to AI inference in milliseconds.</p>
+    </div>
+
+    <div class="realtime-grid reveal">
+      <div class="chart-box">
+        <h3><span class="live-dot"></span> Event Throughput</h3>
+        <p class="chart-subtitle">User events processed per second (simulated real-time)</p>
+        <canvas id="realtimeChart"></canvas>
+      </div>
+      <div class="data-stream-indicators">
+        <div class="stream-card">
+          <div class="stream-label">Events / Second</div>
+          <div class="stream-value" id="streamEps" style="color:var(--accent-cyan);">0</div>
+          <div class="stream-change up" id="streamEpsChange">↑ 0%</div>
+        </div>
+        <div class="stream-card">
+          <div class="stream-label">Inference Latency</div>
+          <div class="stream-value" id="streamLatency" style="color:var(--accent-purple);">0ms</div>
+          <div class="stream-change up" id="streamLatencyChange">↓ 0%</div>
+        </div>
+        <div class="stream-card">
+          <div class="stream-label">Fraud Alerts</div>
+          <div class="stream-value" id="streamFraud" style="color:var(--accent-rose);">0</div>
+          <div class="stream-change down" id="streamFraudChange">↑ 0</div>
+        </div>
+        <div class="stream-card">
+          <div class="stream-label">Active Users</div>
+          <div class="stream-value" id="streamUsers" style="color:var(--accent-amber);">0</div>
+          <div class="stream-change up" id="streamUsersChange">↑ 0%</div>
+        </div>
+        <div class="stream-card">
+          <div class="stream-label">Cache Hit Rate</div>
+          <div class="stream-value" id="streamCache" style="color:var(--accent-teal);">0%</div>
+          <div class="stream-change up" id="streamCacheChange">↑ 0%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     MODEL EVALUATION METRICS
+     ============================================ -->
+<section id="metrics">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge">📊 Performance</div>
+      <h2 class="section-title">Model <span class="highlight">Evaluation Metrics</span></h2>
+      <p class="section-subtitle">Production metrics for each AI module — continuously tracked and validated against baseline.</p>
+    </div>
+
+    <div class="metrics-grid stagger-children">
+
+      <!-- Recommendation Metrics -->
+      <div class="metric-card reveal">
+        <div class="metric-card-header">
+          <h3>🎯 Recommendation Engine</h3>
+          <span class="metric-status">Production</span>
+        </div>
+        <canvas id="recRadar"></canvas>
+        <div class="metric-kpis">
+          <div class="metric-kpi"><div class="kpi-val">0.847</div><div class="kpi-label">NDCG@10</div></div>
+          <div class="metric-kpi"><div class="kpi-val">0.721</div><div class="kpi-label">Hit Rate</div></div>
+          <div class="metric-kpi"><div class="kpi-val">0.634</div><div class="kpi-label">MRR</div></div>
+          <div class="metric-kpi"><div class="kpi-val">0.382</div><div class="kpi-label">Coverage</div></div>
+        </div>
+      </div>
+
+      <!-- Demand Forecasting Metrics -->
+      <div class="metric-card reveal">
+        <div class="metric-card-header">
+          <h3>📈 Demand Forecasting</h3>
+          <span class="metric-status">Production</span>
+        </div>
+        <canvas id="demandBar"></canvas>
+        <div class="metric-kpis">
+          <div class="metric-kpi"><div class="kpi-val">8.2%</div><div class="kpi-label">WAPE</div></div>
+          <div class="metric-kpi"><div class="kpi-val">142</div><div class="kpi-label">RMSE</div></div>
+          <div class="metric-kpi"><div class="kpi-val">0.94</div><div class="kpi-label">R²</div></div>
+          <div class="metric-kpi"><div class="kpi-val">5.1%</div><div class="kpi-label">MAPE</div></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Pricing Metrics -->
+      <div class="metric-card reveal">
+        <div class="metric-card-header">
+          <h3>💎 Dynamic Pricing</h3>
+          <span class="metric-status">Production</span>
+        </div>
+        <canvas id="pricingLine"></canvas>
+        <div class="metric-kpis">
+          <div class="metric-kpi"><div class="kpi-val">+38%</div><div class="kpi-label">Rev Uplift</div></div>
+          <div class="metric-kpi"><div class="kpi-val">+12%</div><div class="kpi-label">Margin</div></div>
+          <div class="metric-kpi"><div class="kpi-val">0.89</div><div class="kpi-label">Elasticity</div></div>
+          <div class="metric-kpi"><div class="kpi-val">2.3s</div><div class="kpi-label">Update Lag</div></div>
+        </div>
+      </div>
+
+      <!-- Fraud Detection Metrics -->
+      <div class="metric-card reveal">
+        <div class="metric-card-header">
+          <h3>🛡️ Fraud Detection</h3>
+          <span class="metric-status">Production</span>
+        </div>
+        <canvas id="fraudDoughnut"></canvas>
+        <div class="metric-kpis">
+          <div class="metric-kpi"><div class="kpi-val">0.967</div><div class="kpi-label">AUC-PR</div></div>
+          <div class="metric-kpi"><div class="kpi-val">96.3%</div><div class="kpi-label">Precision</div></div>
+          <div class="metric-kpi"><div class="kpi-val">94.1%</div><div class="kpi-label">Recall</div></div>
+          <div class="metric-kpi"><div class="kpi-val">0.2%</div><div class="kpi-label">FP Rate</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     AI DASHBOARD DEMO
+     ============================================ -->
+<section id="dashboard" style="background: var(--bg-secondary);">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge">📱 Interactive Demo</div>
+      <h2 class="section-title">AI-Powered <span class="highlight">Dashboard</span></h2>
+      <p class="section-subtitle">A live demo of the intelligent operations dashboard used by sellers and admins.</p>
+    </div>
+
+    <div class="dashboard-grid stagger-children reveal">
+      <div class="dash-kpi" style="--kpi-color: var(--accent-cyan);">
+        <div class="dash-kpi-label">Total Revenue</div>
+        <div class="dash-kpi-value" style="color:var(--accent-cyan);" data-count="2847650" data-prefix="$" data-format="currency">$0</div>
+        <div class="dash-kpi-trend" style="color:var(--accent-cyan);">↑ 24.3% vs last month</div>
+      </div>
+      <div class="dash-kpi" style="--kpi-color: var(--accent-purple);">
+        <div class="dash-kpi-label">Active Users</div>
+        <div class="dash-kpi-value" style="color:var(--accent-purple);" data-count="184293" data-format="number">0</div>
+        <div class="dash-kpi-trend" style="color:var(--accent-purple);">↑ 18.7% growth</div>
+      </div>
+      <div class="dash-kpi" style="--kpi-color: var(--accent-amber);">
+        <div class="dash-kpi-label">Conversion Rate</div>
+        <div class="dash-kpi-value" style="color:var(--accent-amber);" data-count="4.82" data-suffix="%">0%</div>
+        <div class="dash-kpi-trend" style="color:var(--accent-amber);">↑ 1.2% uplift via AI</div>
+      </div>
+      <div class="dash-kpi" style="--kpi-color: var(--accent-rose);">
+        <div class="dash-kpi-label">Fraud Blocked</div>
+        <div class="dash-kpi-value" style="color:var(--accent-rose);" data-count="12847" data-prefix="$" data-format="currency">$0</div>
+        <div class="dash-kpi-trend" style="color:var(--accent-rose);">↓ 67% fraud rate</div>
+      </div>
+    </div>
+
+    <div class="dashboard-charts reveal">
+      <div class="chart-box">
+        <h3>Revenue & AI Impact Over Time</h3>
+        <p class="chart-subtitle">Monthly revenue with AI-optimized vs baseline comparison</p>
+        <canvas id="dashRevenueChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Traffic by Channel</h3>
+        <p class="chart-subtitle">User acquisition breakdown</p>
+        <canvas id="dashChannelChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Recommendation Carousel -->
+    <div class="rec-carousel reveal">
+      <h3>🎯 AI-Recommended Products <span style="color:var(--text-muted);font-weight:400;font-size:0.85rem;">— Personalized for User #48291</span></h3>
+      <div class="rec-track" id="recTrack">
+        <!-- JS will populate -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     DEPLOYMENT STRATEGY
+     ============================================ -->
+<section id="deployment">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-badge">☁️ Infrastructure</div>
+      <h2 class="section-title">Cloud <span class="highlight">Deployment</span> Strategy</h2>
+      <p class="section-subtitle">Production-grade cloud infrastructure with auto-scaling, CI/CD, and multi-region failover.</p>
+    </div>
+
+    <!-- Deployment Architecture Diagram -->
+    <div class="arch-container reveal" style="margin-bottom: 40px;">
+      <div class="mermaid">
+graph TB
+    subgraph CI["🔄 CI/CD Pipeline"]
+        G1["GitHub Actions<br/>Build + Test"]
+        G2["ECR Registry<br/>Container Images"]
+        G3["ArgoCD<br/>GitOps Deploy"]
+    end
+
+    subgraph K8s["☸️ Kubernetes - AWS EKS"]
+        subgraph Prod["Production"]
+            P1["API Pods<br/>HPA · 3-20 replicas"]
+            P2["ML Serving Pods<br/>GPU · Auto-scale"]
+            P3["Worker Pods<br/>Celery · RabbitMQ"]
+        end
+        subgraph Canary["Canary"]
+            C1["Canary Pods<br/>5% Traffic"]
+        end
+    end
+
+    subgraph AWS["☁️ AWS Services"]
+        S1["ALB<br/>Load Balancer"]
+        S2["RDS PostgreSQL<br/>Multi-AZ"]
+        S3["ElastiCache<br/>Redis Cluster"]
+        S4["S3<br/>Data Lake + Models"]
+        S5["CloudFront<br/>CDN"]
+        S6["SageMaker<br/>Training Jobs"]
+    end
+
+    subgraph Monitor["📊 Observability"]
+        O1["Prometheus<br/>Metrics"]
+        O2["Grafana<br/>Dashboards"]
+        O3["ELK Stack<br/>Logging"]
+        O4["PagerDuty<br/>Alerting"]
+    end
+
+    G1 --> G2 --> G3
+    G3 --> K8s
+    S1 --> P1 & C1
+    P1 --> P2 & P3
+    P1 --> S2 & S3
+    P2 --> S4
+    S5 --> S1
+    S6 --> S4
+    K8s --> O1
+    O1 --> O2
+    O2 --> O4
+    K8s --> O3
+
+    style CI fill:#0d1b2a,stroke:#06d6a0,color:#f1f5f9
+    style K8s fill:#0d1b2a,stroke:#3b82f6,color:#f1f5f9
+    style Prod fill:#0a1929,stroke:#a855f7,color:#f1f5f9
+    style Canary fill:#0a1929,stroke:#f59e0b,color:#f1f5f9
+    style AWS fill:#0d1b2a,stroke:#f43f5e,color:#f1f5f9
+    style Monitor fill:#0d1b2a,stroke:#14b8a6,color:#f1f5f9
+      </div>
+    </div>
+
+    <div class="deploy-grid stagger-children reveal">
+      <div class="deploy-card">
+        <div class="deploy-card-icon">🐳</div>
+        <h3>Containerization</h3>
+        <p>Every microservice is containerized with multi-stage Docker builds. Images are scanned for vulnerabilities with Trivy before push.</p>
+        <div class="deploy-tags">
+          <span class="deploy-tag">Docker</span>
+          <span class="deploy-tag">Multi-stage</span>
+          <span class="deploy-tag">Trivy</span>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-icon">☸️</div>
+        <h3>Orchestration</h3>
+        <p>AWS EKS with Horizontal Pod Autoscaler (HPA) scales based on CPU, memory, and custom Prometheus metrics like queue depth.</p>
+        <div class="deploy-tags">
+          <span class="deploy-tag">EKS</span>
+          <span class="deploy-tag">HPA</span>
+          <span class="deploy-tag">Karpenter</span>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-icon">🔄</div>
+        <h3>CI/CD Pipeline</h3>
+        <p>GitHub Actions triggers automated tests, builds container images, pushes to ECR, and ArgoCD handles GitOps-based deployments.</p>
+        <div class="deploy-tags">
+          <span class="deploy-tag">GitHub Actions</span>
+          <span class="deploy-tag">ArgoCD</span>
+          <span class="deploy-tag">ECR</span>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-icon">🔐</div>
+        <h3>Security & Compliance</h3>
+        <p>OAuth 2.0, HTTPS everywhere, AES-256 encryption at rest, WAF rate-limiting, and SOC2-compliant audit logging.</p>
+        <div class="deploy-tags">
+          <span class="deploy-tag">OAuth 2.0</span>
+          <span class="deploy-tag">AES-256</span>
+          <span class="deploy-tag">WAF</span>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-icon">📊</div>
+        <h3>Observability Stack</h3>
+        <p>Prometheus metrics, Grafana dashboards, ELK for centralized logging, and PagerDuty for incident alerting with SLA tracking.</p>
+        <div class="deploy-tags">
+          <span class="deploy-tag">Prometheus</span>
+          <span class="deploy-tag">Grafana</span>
+          <span class="deploy-tag">PagerDuty</span>
+        </div>
+      </div>
+      <div class="deploy-card">
+        <div class="deploy-card-icon">🌍</div>
+        <h3>Multi-Region & DR</h3>
+        <p>Multi-AZ RDS with automated failover, S3 cross-region replication, and CloudFront for global edge caching with &lt;50ms latency.</p>
+        <div class="deploy-tags">
+          <span class="deploy-tag">Multi-AZ</span>
+          <span class="deploy-tag">Cross-Region</span>
+          <span class="deploy-tag">CloudFront</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="nav-logo" style="margin-bottom:8px;">
+          <svg viewBox="0 0 32 32" fill="none" width="28" height="28"><circle cx="16" cy="16" r="14" stroke="url(#fGrad)" stroke-width="2.5"/><path d="M10 16l4 4 8-8" stroke="url(#fGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="fGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#06d6a0"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg>
+          <span>RetailerAI</span>
+        </a>
+        <p class="footer-brand-desc">AI-driven intelligent commerce platform delivering predictive analytics, real-time optimization, and conversational AI at scale.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#pipeline">ML Pipeline</a>
+        <a href="#metrics">Metrics</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="#realtime">Live Data Flow</a>
+        <a href="#dashboard">Dashboard Demo</a>
+        <a href="#deployment">Deployment</a>
+        <a href="#">API Docs</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Contact</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 RetailerAI. Built with ❤️ and AI. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================
+     CHATBOT WIDGET
+     ============================================ -->
+<button class="chatbot-fab" id="chatbotFab" aria-label="Open AI assistant">💬</button>
+<div class="chatbot-panel" id="chatbotPanel">
+  <div class="chatbot-header">
+    <div class="chatbot-header-dot"></div>
+    <div>
+      <h4>RetailerAI Assistant</h4>
+      <span>Powered by Gemini + RAG</span>
+    </div>
+  </div>
+  <div class="chatbot-messages" id="chatbotMessages">
+    <div class="chat-msg bot">Hi! I'm your AI commerce assistant. Ask me about products, orders, pricing strategies, or platform features. 🚀</div>
+  </div>
+  <div class="chatbot-input-row">
+    <input type="text" id="chatbotInput" placeholder="Ask anything..." autocomplete="off" />
+    <button id="chatbotSend" aria-label="Send message">➤</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
